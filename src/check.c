@@ -1346,7 +1346,12 @@ check_expr_binarithm(struct context *ctx,
 	expr->binarithm.lvalue = lower_implicit_cast(ctx, expr->result, lvalue);
 	expr->binarithm.rvalue = lower_implicit_cast(ctx, expr->result, rvalue);
 
-	check_binarithm_op(ctx, expr, expr->binarithm.op);
+	if (type_dealias(ctx, lvalue->result)->storage == STORAGE_TAGGED) {
+		expr = lvalue;
+	} else if (type_dealias(ctx, rvalue->result)->storage == STORAGE_TAGGED) {
+		expr = rvalue;
+	}
+	check_binarithm_op(ctx, expr, aexpr->binarithm.op);
 }
 
 static bool

@@ -332,4 +332,6 @@ export fn main() void = {
 		type b = !void;
 		fn f() void = (a: (a | b))!;
 	")!;
+
+	compile(status::CHECK, "fn f() void = { let x: (int | void) = void; x + 1; };")!;
 };
