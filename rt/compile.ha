@@ -31,6 +31,30 @@ fn strstatus(status: int) str = {
 
 export type error = !void;
 
+fn alloc_binout_harec() *u8 = {
+	for :outer (let i = 0z; envp[i] != null; i += 1) {
+		let env = envp[i]: *[*]u8;
+		def STR = "BINOUT=";
+
+		for (let j = 0z; j < len(STR); j += 1) {
+			if (env[j] != (&STR: *[]u8)[j]) {
+				continue :outer;
+			};
+		};
+
+		let length = 0z;
+		let valptr = &env[len(STR)]: *[*]u8;
+		for (valptr[length] != '\0') length += 1;
+
+		let ret: []u8 = [];
+		append(ret, valptr[..length]...)!;
+		append(ret, *(&"/harec\0": *[]u8)...)!;
+		return ret: *[*]u8: *u8;
+	};
+
+	return alloc_cstr(".bin/harec");
+};
+
 // Runs the Hare compiler and returns the exit status.
 export fn compile(
 	expected: (status | void),
@@ -48,8 +72,7 @@ export fn compile(
 		close(1);
 		close(2);
 
-		// FIXME use $BINOUT variable
-		let harec = alloc_cstr("./.bin/harec");
+		let harec = alloc_binout_harec();
 		let argv: []nullable *u8 = alloc([harec]...)!;
 
 		for (let i = 0z; i < len(flags); i += 1) {
